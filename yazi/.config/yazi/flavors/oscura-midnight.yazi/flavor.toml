@@ -1,0 +1,219 @@
+# Oscura Midnight flavor for Yazi.
+# Palette: Oscura Midnight by Fey (#0b0b0f bg / #e6e6e6 fg / #479ffa blue / ...).
+# Derived from the Catppuccin Mocha flavor layout, recoloured to Oscura.
+# vim:fileencoding=utf-8:foldmethod=marker
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#54c0a3" }
+
+# Find
+find_keyword  = { fg = "#e6e7a3", bold = true, italic = true, underline = true }
+find_position = { fg = "#f9b98c", bg = "reset", bold = true, italic = true }
+
+# Marker
+marker_copied   = { fg = "#4ebe96", bg = "#4ebe96" }
+marker_cut      = { fg = "#d84f68", bg = "#d84f68" }
+marker_marked   = { fg = "#54c0a3", bg = "#54c0a3" }
+marker_selected = { fg = "#e6e7a3", bg = "#e6e7a3" }
+
+# Count
+count_copied   = { fg = "#0b0b0f", bg = "#4ebe96" }
+count_cut      = { fg = "#0b0b0f", bg = "#d84f68" }
+count_selected = { fg = "#0b0b0f", bg = "#e6e7a3" }
+
+# Border
+border_symbol = "│"
+border_style  = { fg = "#46474f" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+active   = { fg = "#0b0b0f", bg = "#479ffa", bold = true }
+inactive = { fg = "#479ffa", bg = "#232323" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+
+normal_main = { fg = "#0b0b0f", bg = "#479ffa", bold = true }
+normal_alt  = { fg = "#479ffa", bg = "#232323" }
+
+# Select mode
+select_main = { fg = "#0b0b0f", bg = "#54c0a3", bold = true }
+select_alt  = { fg = "#54c0a3", bg = "#232323" }
+
+# Unset mode
+unset_main = { fg = "#0b0b0f", bg = "#f9b98c", bold = true }
+unset_alt  = { fg = "#f9b98c", bg = "#232323" }
+
+# : }}}
+
+
+# : Status bar {{{
+
+[status]
+# Permissions
+perm_sep   = { fg = "#46474f" }
+perm_type  = { fg = "#479ffa" }
+perm_read  = { fg = "#e6e7a3" }
+perm_write = { fg = "#d84f68" }
+perm_exec  = { fg = "#4ebe96" }
+
+# Progress
+progress_label  = { fg = "#e6e6e6", bold = true }
+progress_normal = { fg = "#4ebe96", bg = "#46474f" }
+progress_error  = { fg = "#e6e7a3", bg = "#d84f68" }
+
+# : }}}
+
+
+# : Pick {{{
+
+[pick]
+border   = { fg = "#479ffa" }
+active   = { fg = "#f9b98c", bold = true }
+inactive = {}
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border   = { fg = "#479ffa" }
+title    = {}
+value    = {}
+hint     = { fg = "#46474f", italic = true }
+selected = { reversed = true }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#479ffa" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border  = { fg = "#479ffa" }
+title   = {}
+hovered = { fg = "#f9b98c", bold = true }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+border          = { fg = "#479ffa" }
+cand            = { fg = "#54c0a3" }
+rest            = { fg = "#46474f" }
+desc            = { fg = "#f9b98c" }
+separator       = "  "
+separator_style = { fg = "#46474f" }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+on      = { fg = "#54c0a3" }
+run     = { fg = "#f9b98c" }
+hovered = { reversed = true, bold = true }
+footer  = { fg = "#232323", bg = "#e6e6e6" }
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border   = { fg = "#479ffa" }
+title    = { fg = "#479ffa" }
+tbl_col  = { fg = "#54c0a3" }
+tbl_cell = { fg = "#f9b98c", bg = "#46474f" }
+
+# : }}}
+
+
+# : Notification {{{
+
+[notify]
+title_info  = { fg = "#4ebe96" }
+title_warn  = { fg = "#e6e7a3" }
+title_error = { fg = "#d84f68" }
+
+# : }}}
+
+
+# : File-specific styles {{{
+
+[filetype]
+
+rules = [
+	# Image
+	{ mime = "**/image/*", fg = "#54c0a3" },
+	# Media
+	{ mime = "**/{audio,video}/*", fg = "#e6e7a3" },
+	# Archive
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f9b98c" },
+	# Document
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "#4ebe96" },
+	# Virtual file system
+	{ mime = "vfs/{absent,stale}", fg = "#46474f" },
+	# Fallback
+	{ url = "*", fg = "#e6e6e6" },
+	{ url = "*/", fg = "#479ffa" },
+]
+
+# : }}}
+
+[icon]
+
+dirs = [
+	{ name = ".config", text = "", fg = "#f9b98c" },
+	{ name = ".git", text = "", fg = "#54c0a3" },
+	{ name = ".github", text = "", fg = "#479ffa" },
+	{ name = ".npm", text = "", fg = "#479ffa" },
+	{ name = "Desktop", text = "", fg = "#54c0a3" },
+	{ name = "Development", text = "", fg = "#54c0a3" },
+	{ name = "Documents", text = "", fg = "#54c0a3" },
+	{ name = "Downloads", text = "", fg = "#54c0a3" },
+	{ name = "Library", text = "", fg = "#54c0a3" },
+	{ name = "Movies", text = "", fg = "#54c0a3" },
+	{ name = "Music", text = "", fg = "#54c0a3" },
+	{ name = "Pictures", text = "", fg = "#54c0a3" },
+	{ name = "Public", text = "", fg = "#54c0a3" },
+	{ name = "Videos", text = "", fg = "#54c0a3" },
+]
+conds = [
+	# Special files
+	{ if = "orphan", text = "", fg = "#e6e6e6" },
+	{ if = "link", text = "", fg = "#46474f" },
+	{ if = "block", text = "", fg = "#f9b98c" },
+	{ if = "char", text = "", fg = "#f9b98c" },
+	{ if = "fifo", text = "", fg = "#f9b98c" },
+	{ if = "sock", text = "", fg = "#f9b98c" },
+	{ if = "sticky", text = "", fg = "#f9b98c" },
+	{ if = "dummy", text = "", fg = "#d84f68" },
+
+	# Fallback
+	{ if = "dir & hovered", text = "", fg = "#479ffa" },
+	{ if = "dir", text = "", fg = "#479ffa" },
+	{ if = "exec", text = "", fg = "#4ebe96" },
+	{ if = "!dir", text = "", fg = "#e6e6e6" },
+]

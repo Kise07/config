@@ -1,0 +1,8 @@
+# Reload the active theme/flavor without restarting Yazi.
+# Requires Yazi >= 26.5.6 (the `app:theme` action).
+# Note: the keymap itself is only read at startup, but after this file is
+# loaded once, `R` hot-reloads theme.toml + flavors on demand.
+[mgr]
+prepend_keymap = [
+	{ on = "R", run = "app:theme", desc = "Reload theme/flavor" },
+]
