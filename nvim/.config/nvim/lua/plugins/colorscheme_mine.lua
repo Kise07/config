@@ -1,19 +1,27 @@
--- In your plugins.lua file (or equivalent)
 return {
   {
     "webhooked/oscura.nvim",
     lazy = false,
     priority = 1000,
-    opts = {},
-    config = function()
-      require("oscura").setup({ transparent_bg = true })
-      vim.cmd.colorscheme("oscura")
-    end,
+    opts = {
+      transparent_bg = true,
+    },
+  },
+  {
+    "craftzdog/solarized-osaka.nvim",
+    lazy = false,
+    priority = 1000,
+    opts = {
+      style = "vivid",
+      transparent = true,
+    },
   },
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "oscura",
+      colorscheme = function()
+        require("config.theme").restore()
+      end,
     },
   },
 }
