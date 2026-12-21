@@ -22,3 +22,7 @@ keymap.set("n", "<C-w><left>", "<C-w><")
 keymap.set("n", "<C-w><right>", "<C-w>>")
 keymap.set("n", "<C-w><up>", "<C-w>+")
 keymap.set("n", "<C-w><down>", "<C-w>-")
+
+-- Keep cursor centered after half-page scrolling
+keymap.set("n", "<C-d>", "<C-d>zz", { desc = "Half-page down, centered" })
+keymap.set("n", "<C-u>", "<C-u>zz", { desc = "Half-page up, centered" })
