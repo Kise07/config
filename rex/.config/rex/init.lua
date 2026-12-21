@@ -188,66 +188,149 @@ rex.action{
 }
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- SessionX: fzf session picker with previews, ctrl+t o
+-- SessionX: fzf session picker with previews, ctrl+t O
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local SESSIONX_SCRIPT = [=[
 set -u
 current_session=$1
-rows=$2
-cwd=${3:-$HOME}
+cwd=${2:-$HOME}
 
-if [ -z "$rows" ]; then
-  exit 0
-fi
+pause() {
+  printf '\n%s\n' "$1" >&2
+  printf 'Press Enter to return to SessionX...'
+  IFS= read -r _ || true
+}
 
-out=$(
-  printf '%s\n' "$rows" |
-    FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE=/dev/null \
-      fzf --delimiter=$'\t' --nth=2 --with-nth=2 \
-        --layout=reverse \
-        --prompt='  SessionX > ' \
-        --header='enter switch | ctrl-n new | ctrl-r rename | ctrl-x kill' \
-        --expect=ctrl-n,ctrl-r,ctrl-x \
-        --print-query \
-        --preview 'rex session inspect {1} --json | jq -r "\"Session: \" + .label + \"\n\n\" + ([.windows[].label] | join(\"\n\"))"' \
-        --preview-window='right,55%'
-)
-status=$?
-if [ "$status" -eq 130 ] || [ "$status" -eq 1 ]; then exit 0; fi
-if [ "$status" -ne 0 ]; then exit "$status"; fi
+list_rows() {
+  rex session list --json 2>/dev/null |
+    jq -r '.sessions[] | [.session_id, (.label // "")] | @tsv' 2>/dev/null
+}
 
-query=$(printf '%s\n' "$out" | sed -n '1p')
-key=$(printf '%s\n' "$out" | sed -n '2p')
-selection=$(printf '%s\n' "$out" | sed -n '3p')
-id=${selection%%$'\t'*}
+app_client() {
+  local app
+  app=$(rex client list --json 2>/dev/null |
+    jq -r '[.clients[] | select(.info.kind == "app")][0].client_id // empty' 2>/dev/null)
+  if [ -n "$app" ]; then
+    printf '%s\n' "$app"
+    return
+  fi
+  printf '%s\n' "${REX_CLIENT:-}"
+}
 
-case "$key" in
-  ctrl-n)
-    if [ -n "$query" ]; then
-      rex do -s "$current_session" sessionx_new label="$query" cwd="$cwd"
-    else
-      rex do -s "$current_session" sessionx_new cwd="$cwd"
-    fi
-    ;;
-  ctrl-r)
-    if [ -n "$id" ]; then
-      rex do -s "$id" sessionx_rename_current
-    fi
-    ;;
-  ctrl-x)
-    if [ -n "$id" ]; then
-      rex kill "$id"
-    fi
-    ;;
-  *)
-    if [ -n "$id" ]; then
-      rex do -s "$current_session" sessionx_switch session_id="$id"
-    elif [ -n "$query" ]; then
-      rex do -s "$current_session" sessionx_new label="$query" cwd="$cwd"
-    fi
-    ;;
-esac
+switch_session() {
+  local id=$1 app out
+  app=$(app_client)
+  if [ -z "$app" ]; then
+    pause "SessionX: no Rex app client is connected."
+    return 1
+  fi
+  if ! out=$(rex -C "$app" do session.select session_id="$id" 2>&1); then
+    pause "SessionX: could not switch session: $out"
+    return 1
+  fi
+}
+
+create_session() {
+  local name=$1 out id
+  if ! out=$(rex session new "$name" --cwd "$cwd" --json 2>&1); then
+    pause "SessionX: could not create session: $out"
+    return 1
+  fi
+  id=$(printf '%s\n' "$out" | jq -r '.session_id // empty' 2>/dev/null)
+  if [ -z "$id" ]; then
+    pause "SessionX: session created, but Rex did not return its ID."
+    return 1
+  fi
+  switch_session "$id"
+}
+
+rename_session() {
+  local id=$1 old=$2 name out
+  printf '\nNew name for "%s": ' "$old"
+  IFS= read -r name || return 1
+  if [ -z "$name" ]; then return 0; fi
+  if ! out=$(rex session rename "$id" "$name" 2>&1); then
+    pause "SessionX: could not rename session: $out"
+    return 1
+  fi
+}
+
+kill_session() {
+  local id=$1 label=$2 answer out
+  if [ "$id" = "$current_session" ]; then
+    pause "SessionX: the current session cannot be killed here."
+    return 1
+  fi
+  printf '\nKill session "%s"? [y/N] ' "$label"
+  IFS= read -r answer || return 1
+  case "$answer" in
+    y|Y|yes|YES|Yes) ;;
+    *) return 0 ;;
+  esac
+  if ! out=$(rex session kill "$id" 2>&1); then
+    pause "SessionX: could not kill session: $out"
+    return 1
+  fi
+}
+
+while true; do
+  rows=$(list_rows)
+  if [ -z "$rows" ]; then
+    pause "SessionX: could not list sessions."
+    exit 1
+  fi
+
+  out=$(
+    printf '%s\n' "$rows" |
+      FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE=/dev/null \
+        fzf --delimiter=$'\t' --with-nth=2 \
+          --layout=reverse \
+          --prompt='  SessionX > ' \
+          --header='enter switch/new | ctrl-n new | ctrl-r rename | ctrl-x kill' \
+          --expect=ctrl-n,ctrl-r,ctrl-x \
+          --print-query \
+          --preview 'rex session inspect {1} --json | jq -r "\"Session: \" + (.label // \"\") + \"\n\n\" + ([.windows[].label // empty] | join(\"\n\"))"' \
+          --preview-window='right,55%'
+  )
+  status=$?
+  if [ "$status" -eq 130 ] || [ "$status" -eq 2 ]; then exit 0; fi
+  if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then exit "$status"; fi
+
+  query=$(printf '%s\n' "$out" | sed -n '1p')
+  key=$(printf '%s\n' "$out" | sed -n '2p')
+  selection=$(printf '%s\n' "$out" | sed -n '3p')
+  id=${selection%%$'\t'*}
+  label=${selection#*$'\t'}
+  if [ "$selection" = "$id" ]; then label=""; fi
+
+  case "$key" in
+    ctrl-n)
+      name=$query
+      if [ -z "$name" ]; then
+        printf '\nNew session name: '
+        IFS= read -r name || exit 0
+      fi
+      if [ -z "$name" ]; then continue; fi
+      if create_session "$name"; then exit 0; fi
+      ;;
+    ctrl-r)
+      if [ -n "$id" ]; then rename_session "$id" "$label"; fi
+      ;;
+    ctrl-x)
+      if [ -n "$id" ]; then kill_session "$id" "$label"; fi
+      ;;
+    *)
+      if [ -n "$id" ]; then
+        if switch_session "$id"; then exit 0; fi
+      elif [ -n "$query" ]; then
+        if create_session "$query"; then exit 0; fi
+      else
+        exit 0
+      fi
+      ;;
+  esac
+done
 ]=]
 
 rex.action{
@@ -259,18 +342,10 @@ rex.action{
     local existing = find_float(window, "sessionx")
     if existing then return focus_or_restore(ctx, existing) end
 
-    local list, err = rex.call("session.list")
-    if not list then error(err or "could not list sessions") end
-    local rows = {}
-    for _, session in ipairs(list.sessions or {}) do
-      local label = (session.label or ""):gsub("[\t\r\n]", " ")
-      rows[#rows + 1] = session.session_id .. "\t" .. label
-    end
-
     local cwd = current_pwd() or ""
     return open_layer(ctx, "sessionx", {
       "/bin/bash", "-c", SESSIONX_SCRIPT, "rex-sessionx",
-      ctx.session_id, table.concat(rows, "\n"), cwd,
+      ctx.session_id, cwd,
     }, { 0.1, 0.1, 0.8, 0.75 }, cwd ~= "" and cwd or nil)
   end,
 }
