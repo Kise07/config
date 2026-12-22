@@ -109,9 +109,7 @@ fi
 # BUN
 # ============================================
 
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
+# BUN_INSTALL and PATH are exported in .zshenv so every zsh shell gets Bun.
 if [[ -s "$BUN_INSTALL/_bun" ]]; then
     source "$BUN_INSTALL/_bun"
 fi
